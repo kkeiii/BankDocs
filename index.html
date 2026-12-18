@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BankDocs — справки и выписки</title>
+<style>
+:root{font:16px/1.5 system-ui,-apple-system,sans-serif;color:#142734;background:#f1f5f6;--primary:#087a72;--ink:#142734;--muted:#526773;--line:#dce7e9;--white:#fff}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #eea64a;outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}
+.header{background:#102e36;color:white;padding:19px 6%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:750;letter-spacing:-.7px}.logo-mark{background:#70d9bf;color:#103c3c;border-radius:10px;padding:4px 11px;font-size:22px}.demo{font-size:13px;border:1px solid #719296;padding:4px 9px;border-radius:20px}
+main{max-width:1060px;margin:0 auto;padding:32px 22px 50px}.intro{margin-bottom:24px}.intro h1{font-size:clamp(28px,5vw,39px);line-height:1.15;letter-spacing:-1.3px;margin:0 0 8px}.intro p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 26px #18383908}
+h2{font-size:20px;letter-spacing:-.4px;margin:0 0 17px}fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:14px;font-weight:700;margin-bottom:9px}
+.choice{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;margin:0 0 9px;cursor:pointer}.choice:has(input:checked){border-color:var(--primary);background:#edf9f5}.choice input{accent-color:var(--primary);width:18px;height:18px;flex:none}.choice strong{display:block;font-size:15px}.choice small{color:var(--muted);font-size:13px}
+label.field{display:block;font-size:14px;font-weight:650;margin-bottom:6px}.control{width:100%;border:1px solid #c4d2d7;border-radius:9px;padding:11px 12px;color:var(--ink);background:white;min-width:0}.fields{margin-top:17px}.date-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.note{font-size:13px;color:var(--muted);margin:14px 0}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:680;min-height:44px;background:var(--primary);color:white}.primary{width:100%;font-size:16px}.secondary{background:#e8f4f1;color:#075c54;font-size:14px}.subtle{background:none;color:#526773;border:1px solid var(--line);font-size:14px}.history-list{display:flex;flex-direction:column;gap:10px}.order{border:1px solid var(--line);border-radius:12px;padding:14px}.order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap}.order h3{margin:0;font-size:15px}.order .meta{font-size:13px;color:var(--muted);margin:4px 0 10px}.pill{border-radius:15px;padding:4px 8px;font-size:12px;font-weight:700;white-space:nowrap}.pending{background:#fff1cf;color:#765200}.ready{background:#dff5e8;color:#146039}.failed{background:#ffe5e3;color:#932d28}.empty{padding:27px 14px;text-align:center;border:1px dashed #c9d8da;border-radius:12px;color:var(--muted)}.error{color:#9e2922;font-size:14px;margin:8px 0}.notice{font-size:14px;background:#eff8f5;color:#145e50;padding:10px 12px;border-radius:9px;margin:10px 0}.tech{margin-top:20px}.tech details{font-size:14px}.tech summary{cursor:pointer;font-weight:650}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}.log{font:12px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#102e36;color:#c5f3df;border-radius:10px;padding:13px}.footer{font-size:13px;color:var(--muted);margin:25px 0 0}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}
+@media(max-width:740px){.layout{grid-template-columns:1fr}.panel{padding:19px}main{padding-top:23px}.header{padding:14px 5%}}@media(max-width:360px){.date-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="header"><div class="logo"><span class="logo-mark" aria-hidden="true">B</span> BankDocs</div><span class="demo">Учебный прототип</span></header>
+<main>
+<section class="intro"><h1>Справки и выписки</h1><p>Закажите документ по счёту и скачайте его, когда он будет готов.</p></section>
+<div class="layout">
+<section class="panel"><h2>Заказать документ</h2>
+<form id="request">
+<fieldset><legend>Тип документа</legend>
+<label class="choice"><input type="radio" name="type" value="account" checked><span><strong>Справка о наличии счёта</strong><small>Подтверждение открытия банковского счёта</small></span></label>
+<label class="choice"><input type="radio" name="type" value="balance"><span><strong>Справка об остатке</strong><small>Остаток на счёте на дату формирования</small></span></label>
+<label class="choice"><input type="radio" name="type" value="statement"><span><strong>Выписка по операциям</strong><small>Операции за выбранный период</small></span></label>
+</fieldset>
+<div class="fields"><label class="field" for="account">Счёт</label><select class="control" id="account"><option value="1234">Основной счёт · •••• 1234</option><option value="5678">Дополнительный счёт · •••• 5678</option></select></div>
+<div class="fields" id="period" hidden><label class="field">Период выписки</label><div class="date-row"><div><label class="field" for="from">С</label><input class="control" id="from" type="date"></div><div><label class="field" for="to">По</label><input class="control" id="to" type="date"></div></div></div>
+<p class="note">Документ формируется в электронной форме. В демо это занимает около 4 секунд.</p>
+<div id="validation" class="error" role="alert" hidden></div>
+<button class="btn primary" id="submit" type="submit">Заказать документ</button>
+</form>
+</section>
+<section class="panel"><h2>Мои документы <span id="count" style="color:#62747d;font-size:14px;font-weight:500"></span></h2><p id="announcement" class="sr" role="status" aria-live="polite"></p><div class="history-list" id="history"></div></section>
+</div>
+<section class="panel tech"><details><summary>Режим демонстрации для PM и QA</summary><p class="note">API и фоновые задачи эмулируются в браузере. Никаких запросов к реальному банку нет.</p><div class="controls"><label><input type="checkbox" id="fail"> Имитировать сбой следующего заказа</label><button class="btn subtle" id="reset">Очистить демо</button></div><div class="log" id="log" aria-label="Журнал имитации API">Запросов пока нет</div></details></section>
+<p class="footer">BankDocs — независимый учебный проект. Все данные вымышлены. Не является банковским сервисом.</p>
+</main>
+<script>
+'use strict';
+const names={account:'Справка о наличии счёта',balance:'Справка об остатке',statement:'Выписка по операциям'};
+const $=id=>document.getElementById(id);
+const KEY='bankdocs-v1';
+const today=new Date();const localDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const dateNow=localDate(today);const prev=new Date(today);prev.setDate(prev.getDate()-30);
+$('from').value=localDate(prev);$('to').value=dateNow;$('from').max=dateNow;$('to').max=dateNow;
+let orders=[];try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(saved))orders=saved.filter(o=>o&&typeof o.id==='string'&&Object.hasOwn(names,o.type)&&['1234','5678'].includes(o.account)&&['pending','ready','failed'].includes(o.status));}catch{}
+let logs=[];
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(orders));}catch{}}
+function writeLog(msg){logs.unshift(new Date().toLocaleTimeString('ru-RU')+'  '+msg);logs=logs.slice(0,24);$('log').textContent=logs.join('\n');}
+function announce(msg){$('announcement').textContent=msg;}
+function formatDate(s){if(!s)return '—';const [y,m,d]=String(s).split('-');return [d,m,y].join('.')}
+function validatePeriod(from,to,now){if(!from||!to)return 'Укажите начало и конец периода.';if(from>to)return 'Дата начала должна быть не позже даты окончания.';if(from>now||to>now)return 'Период не может быть в будущем.';return ''}
+function render(){
+ $('count').textContent=orders.length?'· '+orders.length:'';
+ if(!orders.length){$('history').innerHTML='<div class="empty">Документов пока нет.<br>Первый заказ появится здесь.</div>';return;}
+ $('history').innerHTML=orders.map(o=>{
+ const status={pending:['Формируется','pending'],ready:['Готов','ready'],failed:['Ошибка','failed']}[o.status];
+ const period=o.type==='statement'?' · '+formatDate(o.from)+' — '+formatDate(o.to):'';
+ return '<article class="order"><div class="order-top"><h3>'+escapeHtml(names[o.type])+'</h3><span class="pill '+status[1]+'">'+status[0]+'</span></div><p class="meta">Счёт •••• '+escapeHtml(o.account)+escapeHtml(period)+'<br>'+escapeHtml(new Date(o.createdAt).toLocaleString('ru-RU'))+'</p>'+ (o.status==='ready'?'<button class="btn secondary" data-action="download" data-id="'+escapeHtml(o.id)+'">Скачать демо-документ</button>':o.status==='failed'?'<p class="error">Не удалось сформировать документ.</p><button class="btn secondary" data-action="retry" data-id="'+escapeHtml(o.id)+'">Повторить запрос</button>':'<p class="note">Ориентировочная готовность: ' +
+new Date(o.completeAt).toLocaleTimeString('ru-RU') +
+'</p>')+'</article>';
+ }).join('');
+}
+function complete(id){const o=orders.find(item=>item.id===id);if(!o||o.status!=='pending')return;if(Date.now()<o.completeAt)return;o.status=o.simulateFailure?'failed':'ready';writeLog('GET /documents/'+o.id+' → 200 '+o.status.toUpperCase());announce(o.status==='ready'?'Документ готов':'Ошибка формирования документа');persist();render();}
+function enqueue(o,retry=false){o.status='pending';o.completeAt=Date.now()+4000;o.simulateFailure=$('fail').checked;$('fail').checked=false;writeLog((retry?'POST /documents/'+o.id+'/retry':'POST /documents')+' → 202 PENDING');persist();render();announce('Запрос принят. Документ формируется.');setTimeout(()=>complete(o.id),4100);}
+function settle(){orders.filter(o=>o.status==='pending').forEach(o=>{if(Date.now()>=o.completeAt)complete(o.id);else setTimeout(()=>complete(o.id),Math.max(0,o.completeAt-Date.now())+100);});}
+function download(o){const period=o.type==='statement'?'<p>Период: '+escapeHtml(formatDate(o.from))+' — '+escapeHtml(formatDate(o.to))+'</p>':'';const suffix=o.type==='balance'?'<p>Синтетический остаток: 12 345,67 ₽</p>':o.type==='statement'?'<table border="1" cellpadding="8"><tr><th>Описание</th><th>Сумма</th></tr><tr><td>Учебная операция (пример)</td><td>−250,00 ₽</td></tr></table>':'<p>Учебный счёт открыт.</p>';const html='<!doctype html><meta charset="utf-8"><title>BankDocs — демо</title><style>body{font:18px system-ui;max-width:740px;margin:50px auto;padding:20px}h1{color:#087a72}aside{background:#fff0d6;padding:14px}table{border-collapse:collapse}</style><h1>'+escapeHtml(names[o.type])+'</h1><aside>ДЕМО • Не является официальным банковским документом</aside><p>Держатель: Вымышленный клиент</p><p>Счёт: •••• '+escapeHtml(o.account)+'</p>'+period+suffix+'<p>Дата формирования: '+escapeHtml(new Date(o.completeAt).toLocaleDateString('ru-RU'))+'</p><p>Для сохранения в PDF воспользуйтесь печатью браузера.</p>';const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='BankDocs-demo-'+o.id+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);writeLog('GET /documents/'+o.id+'/download → 200 (demo HTML)');announce('Начато скачивание демо-документа.');}
+$('request').addEventListener('change',()=>{const type=document.querySelector('input[name=type]:checked').value;$('period').hidden=type!=='statement';$('validation').hidden=true;});
+$('request').addEventListener('submit',e=>{e.preventDefault();const type=document.querySelector('input[name=type]:checked').value,account=$('account').value,from=$('from').value,to=$('to').value;const error=type==='statement'?validatePeriod(from,to,dateNow):'';if(error){$('validation').textContent=error;$('validation').hidden=false;writeLog('POST /documents → 400 VALIDATION_ERROR (client simulation)');return;}
+$('validation').hidden=true;const duplicate=orders.some(o=>o.status==='pending'&&o.type===type&&o.account===account&&(type!=='statement'||(o.from===from&&o.to===to)));if(duplicate){$('validation').textContent='Такой документ уже формируется.';$('validation').hidden=false;return;}
+const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const o={id,type,account,from:type==='statement'?from:'',to:type==='statement'?to:'',createdAt:Date.now()};orders.unshift(o);enqueue(o);});
+$('history').addEventListener('click',e=>{const btn=e.target.closest('button[data-action]');if(!btn)return;const o=orders.find(item=>item.id===btn.dataset.id);if(!o)return;if(btn.dataset.action==='download'&&o.status==='ready')download(o);if(btn.dataset.action==='retry'&&o.status==='failed')enqueue(o,true);});
+$('reset').addEventListener('click',()=>{if(!confirm('Очистить историю демо-заказов?'))return;orders=[];logs=[];persist();render();$('log').textContent='Запросов пока нет';$('validation').hidden=true;$('fail').checked=false;announce('История очищена');});
+render();settle();
+</script>
+</body></html>

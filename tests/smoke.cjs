@@ -1,0 +1,23 @@
+// Lightweight JS logic checks; not browser/DOM QA. Node.js >= 18.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const elements=new Map(),storage=new Map();let type='account';
+const el=id=>{if(!elements.has(id))elements.set(id,{value:'',checked:false,hidden:false,textContent:'',innerHTML:'',handlers:{},addEventListener(k,f){this.handlers[k]=f;}});return elements.get(id)};
+el('account').value='1234';
+const c=vm.createContext({document:{getElementById:el,querySelector:()=>({value:type})},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},setTimeout:()=>{},console,confirm:()=>true});
+vm.runInContext(code,c);
+const run=s=>vm.runInContext(s,c);
+const submit=()=>el('request').handlers.submit({preventDefault(){}});
+assert.equal(run("validatePeriod('2026-03-01','2026-03-05','2026-04-01')"),'');
+assert.match(run("validatePeriod('2026-03-05','2026-03-01','2026-04-01')"),/начала/);
+assert.match(run("validatePeriod('2026-04-01','2026-04-02','2026-04-01')"),/будущем/);
+assert.match(run("validatePeriod('','2026-03-05','2026-04-01')"),/Укажите/);
+submit();assert.equal(run('orders.length'),1);assert.equal(run('orders[0].status'),'pending');
+submit();assert.equal(run('orders.length'),1);
+run('orders[0].completeAt=Date.now()-1;complete(orders[0].id)');assert.equal(run('orders[0].status'),'ready');
+el('fail').checked=true;submit();run('orders[0].completeAt=Date.now()-1;complete(orders[0].id)');assert.equal(run('orders[0].status'),'failed');
+run('enqueue(orders[0],true); orders[0].completeAt=Date.now()-1;complete(orders[0].id)');assert.equal(run('orders[0].status'),'ready');
+assert.equal(JSON.parse(storage.get('bankdocs-v1')).length,2);
+type='statement';el('from').value='2026-12-05';el('to').value='2026-01-01';submit();assert.equal(run('orders.length'),2);assert.equal(el('validation').hidden,false);
+console.log('PASS: validation (4 cases), create, dedupe, ready, failure, retry, persistence, invalid submit. DOM/download/mobile require manual tests.');
